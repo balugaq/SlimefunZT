@@ -1,7 +1,7 @@
-# yaml-language-server: $schema=https://json.schemastore.org/bukkit-plugin
+# yaml-language-server: \$schema=https://json.schemastore.org/bukkit-plugin
 
 name: SlimefunZT
-version: 2.0
+version: ${version}
 author: zimzaza4
 main: cn.zimzaza4.slimefunzt.SlimefunZT
 depend: [Slimefun, FastAsyncWorldEdit, InfinityExpansion]

@@ -1,0 +1,41 @@
+# Gradle Version Catalog
+# 依赖集中管理：build.gradle.kts 里用 `libs.xxx` 引用。
+# alias 一律 kebab-case，Kotlin DSL 访问时自动转驼峰（如 `paper-api` → `libs.paper.api`）。
+
+[versions]
+# Core
+# 原 Maven pom 为 paper-api 1.21.1-R0.1-SNAPSHOT / Slimefun4 2025.1
+paper-api = "1.21.11-R0.1-SNAPSHOT"
+slimefun4 = "2025.1"
+
+# Libraries (shade)
+infinitylib = "1.3.10"
+dough-api = "1.0.2"
+
+# Provided
+fawe = "2.15.0"
+lombok = "1.18.48"
+jsr305 = "3.0.2"
+
+# Plugins
+shadow = "9.6.1"
+run-paper = "3.1.0"
+
+[libraries]
+# Core
+paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper-api" }
+slimefun4 = { module = "com.github.SlimefunGuguProject:Slimefun4", version.ref = "slimefun4" }
+
+# Libraries (shade)
+infinitylib = { module = "com.github.SlimefunGuguProject:InfinityLib", version.ref = "infinitylib" }
+dough-api = { module = "io.github.baked-libs:dough-api", version.ref = "dough-api" }
+
+# Provided
+fawe-core = { module = "com.fastasyncworldedit:FastAsyncWorldEdit-Core", version.ref = "fawe" }
+fawe-bukkit = { module = "com.fastasyncworldedit:FastAsyncWorldEdit-Bukkit", version.ref = "fawe" }
+lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
+jsr305 = { module = "com.google.code.findbugs:jsr305", version.ref = "jsr305" }
+
+[plugins]
+shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
+run-paper = { id = "xyz.jpenilla.run-paper", version.ref = "run-paper" }

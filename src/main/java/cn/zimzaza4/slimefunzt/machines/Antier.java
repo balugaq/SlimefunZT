@@ -20,6 +20,7 @@ import io.github.thebusybiscuit.slimefun4.api.items.SlimefunItemStack;
 import io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType;
 import io.github.thebusybiscuit.slimefun4.core.attributes.EnergyNetComponent;
 import io.github.thebusybiscuit.slimefun4.core.networks.energy.EnergyNetComponentType;
+import io.github.thebusybiscuit.slimefun4.utils.compatibility.VersionedParticle;
 import me.mrCookieSlime.CSCoreLibPlugin.Configuration.Config;
 import me.mrCookieSlime.Slimefun.Objects.handlers.BlockTicker;
 
@@ -78,7 +79,7 @@ public final class Antier extends SlimefunItem implements EnergyNetComponent {
                         a.add(0, 0.4, 0);
                         Particle.DustOptions d = new Particle.DustOptions(color, size);
 
-                        a.getWorld().spawnParticle(Particle.DUST, a.getBlockX() + 0.5, a.getBlockY(), a.getBlockZ() + 0.5,
+                        a.getWorld().spawnParticle(VersionedParticle.DUST, a.getBlockX() + 0.5, a.getBlockY(), a.getBlockZ() + 0.5,
                                 1, d);
                         Collection<Entity> p = a.getWorld().getNearbyEntities(a, 0.5, 1, 0.5);
 
@@ -130,7 +131,7 @@ public final class Antier extends SlimefunItem implements EnergyNetComponent {
                 a.add(0, 0.4, 0);
                 Particle.DustOptions d = new Particle.DustOptions(color, size);
 
-                a.getWorld().spawnParticle(Particle.REDSTONE, a.getBlockX() + 0.5, a.getBlockY(), a.getBlockZ() + 0.5,
+                a.getWorld().spawnParticle(VersionedParticle.DUST, a.getBlockX() + 0.5, a.getBlockY(), a.getBlockZ() + 0.5,
                         1, d);
                 Collection<Entity> p = a.getWorld().getNearbyEntities(a, 0.5, 1, 0.5);
 

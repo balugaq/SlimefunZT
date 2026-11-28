@@ -19,26 +19,28 @@
 
 ## 2. 技术栈与构建
 
-- **语言**：Java 21（`maven.compiler.source/target = 21`）
-- **构建**：Maven。`mvn clean package` 产出 `target/[sf][需要精英怪]SlimefunZT v2.0.jar`。
+- **语言**：Java 21（`compileJava.options.release = 21`，本机可用更高 JDK 编译）
+- **构建**：Gradle（Kotlin DSL）。`./gradlew clean build` 产出 `build/libs/[sf][需要精英怪]SlimefunZT v2.0.jar`；`./gradlew runServer` 可起测试服（26.3，远程调试端口 5001）。
 - **框架基类**：`io.github.mooy1.infinitylib.core.AbstractAddon`（InfinityLib，由 Mooy1 提供）。主类 `SlimefunZT` 继承它，**不要用原生 JavaPlugin 的思路去改生命周期**——入口是 `enable()` / `disable()`，不是 `onEnable()`。
-- **shade / relocation**：`maven-shade-plugin` 把 `io.github.mooy1.infinitylib` 重定位到 `cn.zimzaza4.slimefunzt.infinitylib`；`minimizeJar=true`（会裁掉未引用类，若运行时报 `NoClassDefFoundError` 先怀疑这里）。
-- **成品命名**：`finalName` 前缀 `[sf][需要精英怪]`（提醒玩家需装 EliteMobs）。
+- **shade / relocation**：`shadowJar`（com.gradleup.shadow）把 `io.github.mooy1.infinitylib` 重定位到 `cn.zimzaza4.slimefunzt.infinitylib`；`minimize()`（会裁掉未引用类，若运行时报 `NoClassDefFoundError` 先怀疑这里）。
+- **成品命名**：archiveBaseName 前缀 `[sf][需要精英怪]`（提醒玩家需装 EliteMobs）。
 
-### 关键依赖（`pom.xml`）
+### 关键依赖（`gradle/libs.versions.toml`）
 | 依赖 | scope | 说明 |
 |---|---|---|
-| `io.papermc.paper:paper-api:1.21.1-R0.1-SNAPSHOT` | provided | 服务端 API |
-| `Slimefun4:2025.1` (jitpack) | provided | 核心前置 |
-| `FastAsyncWorldEdit-Core/-Bukkit:2.15.0` | provided | 世界编辑 / schematic |
-| `dough-api:1.0.2` | compile | Slimefun 工具库（CustomItemStack、物品工具） |
-| `InfinityLib:1.3.10` | compile | 被 shade 重定位 |
-| `InfinityExpansion` (`lib/IE.jar`) | system | **改造版**，放本地 `lib/` |
-| `GeneticChickengineering` (`lib/GC.jar`) | system | 软前置，运行时按需 |
-| `EliteMobs` (`lib/EliteMobs.jar`) | system | 软前置，运行时按需 |
-| `lombok:1.18.36` | provided | 编译期注解 |
+| `io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT` | compileOnly | 服务端 API |
+| `Slimefun4:2025.1` (jitpack) | compileOnly | 核心前置 |
+| `FastAsyncWorldEdit-Core/-Bukkit:2.15.0` | compileOnly | 世界编辑 / schematic |
+| `dough-api:1.0.2` | implementation | Slimefun 工具库（CustomItemStack、物品工具），会被 shade |
+| `InfinityLib:1.3.10` | implementation | 被 shade 重定位 |
+| `InfinityExpansion` (`lib/IE.jar`) | 本地 fileTree | **改造版**，放本地 `lib/` |
+| `GeneticChickengineering` (`lib/GC.jar`) | 本地 fileTree | 软前置，运行时按需 |
+| `EliteMobs` (`lib/EliteMobs.jar`) | 本地 fileTree | 软前置，运行时按需 |
+| `lombok:1.18.48` | annotationProcessor | 编译期注解（≥1.18.48 才兼容 JDK 25+ 的 javac） |
 
-> `lib/` 下三个本地 jar 必须随仓库提交，否则 `mvn package` 会失败。改版后记得更新 `lib/` 与版本号。
+> `lib/` 下三个本地 jar 必须随仓库提交，否则 `./gradlew build` 会失败。改版后记得更新 `lib/` 与版本号。
+
+> 跨版本兼容：改过名的 Bukkit 常量（Particle.DUST、PotionEffectType.STRENGTH/RESISTANCE 等）用 Slimefun 的 `VersionedParticle` / `VersionedPotionEffectType`；InventoryView（1.21 类改接口）一律走 `util/InventoryViewCompat` 反射封装，禁止直连方法引用。
 
 ---
 
@@ -101,8 +103,9 @@ src/main/resources/
 ## 6. 已知坑 / 注意点
 
 - `SlimefunZT.java` 里有未使用字段/被注释掉的大段代码（`Instance`/`inst`/`void_world`/`isFAWE`/`isDebug`、旧 `tick` 实现）。新增代码前先确认哪个是活路径，**别照着死代码学**。
-- `minimizeJar=true`：若把某个依赖类从注册调用链上"看起来"拿掉了，但运行时仍需要，会被裁掉导致 `NoClassDefFoundError`。
-- `README.md` 严重过时（还叫 Slimefun-SCrafter、前置描述不全），**以 `plugin.yml` + `pom.xml` 为准**。
+- `minimize()`：若把某个依赖类从注册调用链上"看起来"拿掉了，但运行时仍需要，会被裁掉导致 `NoClassDefFoundError`。
+- **区块生成阶段禁止用 FAWE EditSession 写世界**：主线程同步生成时每 chunk 数万次 setBlock 会卡死启动（选出生点阶段），生成器必须走 `ChunkData` 缓冲区；FAWE 只留给 populator 贴 schematic。
+- `README.md` 严重过时（还叫 Slimefun-SCrafter、前置描述不全），**以 `plugin.yml` + `build.gradle.kts` 为准**。
 - 本地 jar（IE/GC/EliteMobs）是**改造/特定版本**，升级 SF 或 IE 时务必同步替换并本地测过再提交。
 - **提交权归用户**：AI 只把工作区改到可通过验收的状态，不要自行 `git commit/push`。
 
@@ -110,6 +113,6 @@ src/main/resources/
 
 ## 7. 本地验证建议
 
-1. `mvn clean package` 必须成功产出 jar。
-2. 把 jar 丢进带 Slimefun4 + InfinityExpansion(改造版) + FAWE +（可选）EliteMobs/GC 的 1.21.1 服务端 `plugins/` 目录，启动看无报错、物品进分类、机器能注册。
+1. `./gradlew clean build` 必须成功产出 jar。
+2. `./gradlew runServer` 或把 jar 丢进带 Slimefun4 + InfinityExpansion(改造版) + FAWE +（可选）EliteMobs/GC 的服务端 `plugins/` 目录，启动看无报错、物品进分类、机器能注册。
 3. 改了虚空世界/schematic，要实际进 `world_void` 验证生成与摆放。
